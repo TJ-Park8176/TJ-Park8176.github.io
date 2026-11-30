@@ -52,6 +52,7 @@ jobs:
           const targets = fs.readdirSync('guides').filter(f => f.endsWith('.html')).map(f => path.join('guides', f));
           if (fs.existsSync('index.html')) targets.push('index.html');
           if (fs.existsSync(path.join('stores', 'weekly-winning-stores.html'))) targets.push(path.join('stores', 'weekly-winning-stores.html'));
+          if (fs.existsSync(path.join('stores', 'index.html'))) targets.push(path.join('stores', 'index.html'));
           for (const p of targets) {
             const html = fs.readFileSync(p, 'utf8');
             for (const b of banned) {
@@ -81,7 +82,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           LATEST_ROUND=$(python3 -c "import json; print(json.load(open('assets/lotto_draws_compact.json'))[0][0])")
-          git add index.html assets/lotto_draws_compact.json assets/weekly_winning_stores.json guides/round-*.html stores/weekly-winning-stores.html sitemap.xml sitemap_index.xml rss.xml
+          git add index.html assets/lotto_draws_compact.json assets/weekly_winning_stores.json guides/round-*.html stores/weekly-winning-stores.html stores/index.html sitemap.xml sitemap_index.xml rss.xml
           git commit -m "[SEO Bot] 제${LATEST_ROUND}회 로또 당첨번호·1등 판매점 및 사주 오행 분석 자동 발행"
           git push
           curl -sf -X POST \

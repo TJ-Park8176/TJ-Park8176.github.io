@@ -1936,6 +1936,44 @@ def refresh_round_urls_in_sitemap(
     return changed or rss_changed
 
 
+def _normalize_rss_for_diff(xml_text: str) -> str:
+    """실질적 항목 변화 없이 타임스탬프(lastBuildDate/pubDate)만 바뀐 노이즈 커밋을 차단하기 위한 정규화-2026.11.30"""
+    s = re.sub(r"<lastBuildDate>.*?</lastBuildDate>", "<lastBuildDate/>", xml_text, flags=re.DOTALL)
+    s = re.sub(r"<pubDate>.*?</pubDate>", "<pubDate/>", s, flags=re.DOTALL)
+    return s
+
+
+def refresh_stores_index_subtab(stores_index_path: Path, latest_round: int) -> bool:
+    """신규 회차 발행 시 /stores/index.html 세그먼트 서브 탭의 회차 라벨·링크를 자동 최신화-2026.11.30"""
+    if not stores_index_path.exists() or latest_round <= 0:
+        return False
+    raw = stores_index_path.read_text(encoding="utf-8")
+    updated = raw
+    updated = re.sub(
+        r"이번 주 제\d+회 1·2등 판매점",
+        f"이번 주 제{latest_round}회 1·2등 판매점",
+        updated,
+    )
+    updated = re.sub(
+        r'(<nav class="sub-tab-bar"[\s\S]*?</nav>)',
+        lambda m: re.sub(
+            r"/guides/round-\d+-analysis\.html",
+            f"/guides/round-{latest_round}-analysis.html",
+            re.sub(
+                r"제\d+회 당첨번호 · 오행 분석",
+                f"제{latest_round}회 당첨번호 · 오행 분석",
+                m.group(1),
+            ),
+        ),
+        updated,
+        count=1,
+    )
+    if updated != raw:
+        stores_index_path.write_text(updated, encoding="utf-8", newline="\n")
+        return True
+    return False
+
+
 def refresh_rss_feed_standalone(site_root: Path, ordered_urls: List[str]) -> bool:
     """GitHub Actions 단독 실행 시에도 rss.xml(최신 당첨 판매점·회차 우선 30건)을 멱등 갱신-2026.11.27"""
     now_kst = datetime.now(KST)
@@ -2005,7 +2043,9 @@ def refresh_rss_feed_standalone(site_root: Path, ordered_urls: List[str]) -> boo
 """
     rss_path = site_root / "rss.xml"
     old_rss = rss_path.read_text(encoding="utf-8") if rss_path.exists() else ""
-    if old_rss != rss_xml:
+    # ~~기존: if old_rss != rss_xml:~~
+    # 항목 변화 없이 체크아웃 시각(pubDate/lastBuildDate)만 바뀐 빈 커밋 방지-2026.11.30
+    if _normalize_rss_for_diff(old_rss) != _normalize_rss_for_diff(rss_xml):
         rss_path.write_text(rss_xml, encoding="utf-8", newline="\n")
         return True
     return False
@@ -2164,6 +2204,7 @@ def sync_latest_lotto(
     coupon_code: str = "KOFK261113",
     ensure_from_round: int = 1248,
     force_regenerate: bool = False,
+    skip_network: bool = False,
 ) -> Dict[str, object]:
     """최신 회차를 수집하여 JSON, 회차별 SEO HTML, Sitemap을 멱등 동기화"""
     compact_path = site_root / "assets" / "lotto_draws_compact.json"
@@ -2179,19 +2220,20 @@ def sync_latest_lotto(
     max_existing_round = max(by_round.keys()) if by_round else 0
 
     new_rounds_fetched: List[dict] = []
-    probe = max_existing_round + 1
-    while probe <= max_existing_round + 6:
-        item = fetch_round_from_dhlottery(probe)
-        if not item:
-            break
-        new_rounds_fetched.append(item)
-        probe += 1
+    if not skip_network:
+        probe = max_existing_round + 1
+        while probe <= max_existing_round + 6:
+            item = fetch_round_from_dhlottery(probe)
+            if not item:
+                break
+            new_rounds_fetched.append(item)
+            probe += 1
 
-    # 1차 동행복권이 비어있거나 실패한 경우(예: 해외 Runner 차단 또는 누락) 2차 폴백 조회
-    current_top = max([max_existing_round] + [d["round"] for d in new_rounds_fetched])
-    fallback_items = fetch_draws_from_smok95_since(current_top)
-    if fallback_items:
-        new_rounds_fetched.extend(fallback_items)
+        # 1차 동행복권이 비어있거나 실패한 경우(예: 해외 Runner 차단 또는 누락) 2차 폴백 조회
+        current_top = max([max_existing_round] + [d["round"] for d in new_rounds_fetched])
+        fallback_items = fetch_draws_from_smok95_since(current_top)
+        if fallback_items:
+            new_rounds_fetched.extend(fallback_items)
 
     compact_updated = False
     for item in new_rounds_fetched:
@@ -2259,7 +2301,7 @@ def sync_latest_lotto(
     for rno in target_rounds:
         cached = winning_stores_map.get(rno)
         has_cached_data = bool(cached and (cached.get("rank1") or cached.get("rank2")))
-        if not has_cached_data:
+        if not has_cached_data and not skip_network:
             fetched_stores = fetch_winning_stores_from_dhlottery(rno)
             if fetched_stores is not None:
                 winning_stores_map[rno] = fetched_stores
@@ -2324,6 +2366,7 @@ def sync_latest_lotto(
             generated_files.append(str(weekly_hub_path))
             weekly_hub_updated = True
 
+    stores_index_updated = refresh_stores_index_subtab(stores_dir / "index.html", latest_round)
     index_updated = refresh_weekly_rounds_in_index_html(site_root / "index.html", by_round)
     sitemap_updated = refresh_round_urls_in_sitemap(sitemap_path, sitemap_index_path, guides_dir)
     return {
@@ -2333,6 +2376,7 @@ def sync_latest_lotto(
         "seed_updated": seed_updated,
         "stores_cache_updated": stores_cache_updated,
         "weekly_hub_updated": weekly_hub_updated,
+        "stores_index_updated": stores_index_updated,
         "stores_cached_rounds": sorted(winning_stores_map.keys(), reverse=True),
         "generated_files": generated_files,
         "index_updated": index_updated,
