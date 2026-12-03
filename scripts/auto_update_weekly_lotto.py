@@ -2,7 +2,7 @@
 # ** Code Description: 동행복권 최신 로또 당첨번호 무인 수집, 오행 분석 **
 # **                   HTML(시안 B) 자동 발행 및 Sitemap 갱신 스크립트    **
 # **                                                                    **
-# ** Creator: Origincs / Park.TJ                                        **
+# ** Creator: TaejoonLabs / Park.TJ                                     **
 # ** Creation Date: 2026.11.14                                          **
 # ************************************************************************
 
@@ -505,7 +505,7 @@ def render_global_footer_html() -> str:
         <a href="/privacy-policy.html">개인정보처리방침</a> ·
         <a href="/delete-account.html">계정 및 데이터 삭제</a>
       </div>
-      <div>© 2026 Taejoon Labs (Origincs). 문의: ptj8176@gmail.com</div>
+      <div>© 2026 Taejoon Labs. 문의: ptj8176@gmail.com</div>
       <div style="font-size:12px; margin-top:6px; opacity:0.75;">본 서비스는 동행복권 공개 데이터 및 정통 만세력 알고리즘에 기반한 통계·엔터테인먼트 유틸리티이며, 앱 내 복권 판매 및 사행성 결제를 일절 제공하지 않습니다.</div>
     </footer>"""
 

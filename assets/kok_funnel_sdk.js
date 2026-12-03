@@ -4,7 +4,7 @@
  * **                   동적 DOM 전역 귀속, Android intent:// 직행 딥링크, **
  * **                   PC 방문자용 오프라인 SVG QR 코드 모달 브릿지       **
  * **                                                                    **
- * ** Creator: Origincs / Park.TJ                                        **
+ * ** Creator: TaejoonLabs / Park.TJ                                     **
  * ** Creation Date: 2026.11.15 (개편: 2026.11.23)                       **
  * ************************************************************************
  */

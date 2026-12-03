@@ -1,7 +1,7 @@
 # ************************************************************************
 # ** Code Description: 매주 토요일 밤 추첨 직후 로또 최신 회차를 무인 수집하여
 # **                   사주 오행 SEO HTML & Sitemap을 자동 발행·배포하는 워크플로우
-# ** Creator: Origincs / Park.TJ
+# ** Creator: TaejoonLabs / Park.TJ
 # ** Creation Date: 2026.11.14
 # ************************************************************************
 name: Weekly Lotto SEO Auto Publisher
