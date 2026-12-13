@@ -2,15 +2,19 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://karma.taejoonlabs.com/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://karma.taejoonlabs.com/stores/weekly-winning-stores.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://karma.taejoonlabs.com/guides/round-1254-analysis.html</loc>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://karma.taejoonlabs.com/guides/round-1253-analysis.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://karma.taejoonlabs.com/guides/round-1252-analysis.html</loc>
@@ -118,7 +122,7 @@
   </url>
   <url>
     <loc>https://karma.taejoonlabs.com/guides/ilju-index.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://karma.taejoonlabs.com/guides/ilju-byeong-in.html</loc>
@@ -178,7 +182,7 @@
   </url>
   <url>
     <loc>https://karma.taejoonlabs.com/stores/index.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://karma.taejoonlabs.com/stores/seoul-stores.html</loc>
