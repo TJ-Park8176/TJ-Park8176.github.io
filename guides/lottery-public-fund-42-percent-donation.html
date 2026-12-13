@@ -567,7 +567,7 @@ p {
             <input type="number" id="dnMonths" value="12" min="1" max="240" style="padding:12px 14px; border-radius:12px; background:var(--bg); color:var(--text); border:1px solid #2C344A; font-weight:700; width:120px;" />
           </div>
         </div>
-        <button class="btn-primary" onclick="calcDonation()">내 누적 복권기금 기부액 &amp; 연탄 수량 계산하기</button>
+        <button class="btn-primary" onclick="calcDonation(true)">내 누적 복권기금 기부액 &amp; 연탄 수량 계산하기</button>
         <div id="dnResult" class="result-panel"></div>
       </div>
 
@@ -714,7 +714,7 @@ async function copyKokCoupon(couponCode) {
   
 <script>
 const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.taejoonlabs.kingofkarma';
-function calcDonation() {
+function calcDonation(userTriggered = false) {
   const weekly = parseInt(document.getElementById('dnWeekly').value, 10) || 5000;
   const months = parseInt(document.getElementById('dnMonths').value, 10) || 12;
   const weeks = Math.round(months * 4.345);
@@ -751,8 +751,11 @@ function calcDonation() {
   if (window.KokFunnel && typeof window.KokFunnel.applyAttributionToLinksAndCta === 'function') {
     window.KokFunnel.applyAttributionToLinksAndCta();
   }
+  if (userTriggered && window.KokFunnel && typeof window.KokFunnel.trackToolUse === 'function') {
+    window.KokFunnel.trackToolUse('/guides/lottery-public-fund-42-percent-donation.html');
+  }
 }
-window.addEventListener('DOMContentLoaded', () => { calcDonation(); });
+window.addEventListener('DOMContentLoaded', () => { calcDonation(false); });
 </script>
 
   <script defer src="/assets/kok_funnel_sdk.js"></script>

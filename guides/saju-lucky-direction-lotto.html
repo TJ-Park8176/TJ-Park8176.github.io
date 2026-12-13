@@ -570,7 +570,7 @@ p {
             <input type="number" id="sjDay" value="15" min="1" max="31" style="padding:12px 14px; border-radius:12px; background:var(--bg); color:var(--text); border:1px solid #2C344A; font-weight:700; width:90px;" />
           </div>
         </div>
-        <button class="btn-primary" onclick="calcSajuDirection()">오늘 나의 재물 길방 &amp; 행운수 확인하기</button>
+        <button class="btn-primary" onclick="calcSajuDirection(true)">오늘 나의 재물 길방 &amp; 행운수 확인하기</button>
         <div id="sjResult" class="result-panel"></div>
       </div>
 
@@ -736,7 +736,7 @@ const DIRECTIONS = [
   { name: '북쪽 (North · 坎方)', elem: '수(水) 지혜·암합 재물 기운', nums: [1, 6, 11, 16, 26, 36], tip: '저녁 시간대 북쪽 방향 또는 천변·교차로 인근 명당이 맞습니다.' },
   { name: '북동쪽 (North-East · 艮方)', elem: '토수(土水) 문서·전환 기운', nums: [1, 5, 15, 21, 31, 45], tip: '새로운 상권이나 지하철 출구 북동쪽 방향 판매점에서 기운이 열립니다.' }
 ];
-function calcSajuDirection() {
+function calcSajuDirection(userTriggered = false) {
   const y = parseInt(document.getElementById('sjYear').value, 10) || 1988;
   const m = parseInt(document.getElementById('sjMonth').value, 10) || 5;
   const d = parseInt(document.getElementById('sjDay').value, 10) || 15;
@@ -771,8 +771,11 @@ function calcSajuDirection() {
       <a class="btn-primary" style="font-size:14px; padding:12px 20px;" href="${PLAY_STORE_URL}" target="_blank" rel="noopener">내 주변 [${info.name}] 1등 명당 레이더로 찾기 (Google Play)</a>
     </div>
   `;
+  if (userTriggered && window.KokFunnel && typeof window.KokFunnel.trackToolUse === 'function') {
+    window.KokFunnel.trackToolUse('/guides/saju-lucky-direction-lotto.html');
+  }
 }
-window.addEventListener('DOMContentLoaded', () => { calcSajuDirection(); });
+window.addEventListener('DOMContentLoaded', () => { calcSajuDirection(false); });
 </script>
 
   <script defer src="/assets/kok_funnel_sdk.js"></script>

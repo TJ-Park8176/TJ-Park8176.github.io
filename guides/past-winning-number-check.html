@@ -7,19 +7,19 @@
   <meta name="naver-site-verification" content="9f119f04ba678c0bd33719745297069751709464" />
   <meta name="google-site-verification" content="38CLrsR-Vert1oEBc6ZVuecEKByM-yKScpLHIVtPrdY" />
   <meta name="google-site-verification" content="mUhHkJJcnw3pLYkugLDV9ktjiaMZM67z3SI7XKqhzZ4" />
-  <title>[0.1초 전수조회] 내가 산 로또 번호, 역대 1등(최고 39억) 당첨된 적 있을까? (제1회~1251회 중복 계산기)</title>
-  <meta name="description" content="내가 산 로또 6개 번호를 입력하면 제1회~1251회 역대 당첨번호 전체 DB와 0.1초 만에 대조해 과거 1등·2등·3등 당첨 이력과 실제 지급액(최고 39억)을 즉시 알려드립니다." />
+  <title>[0.1초 전수조회] 내가 산 로또 번호, 역대 1등(최고 39억) 당첨된 적 있을까? (제1회~1254회 중복 계산기)</title>
+  <meta name="description" content="내가 산 로또 6개 번호를 입력하면 제1회~1254회 역대 당첨번호 전체 DB와 0.1초 만에 대조해 과거 1등·2등·3등 당첨 이력과 실제 지급액(최고 39억)을 즉시 알려드립니다." />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
   <link rel="canonical" href="https://karma.taejoonlabs.com/guides/past-winning-number-check.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="공덕왕 (King of Karma)" />
-  <meta property="og:title" content="[0.1초 전수조회] 내가 산 로또 번호, 역대 1등(최고 39억) 당첨된 적 있을까? (제1회~1251회 중복 계산기)" />
-  <meta property="og:description" content="내가 산 로또 6개 번호를 입력하면 제1회~1251회 역대 당첨번호 전체 DB와 0.1초 만에 대조해 과거 1등·2등·3등 당첨 이력과 실제 지급액(최고 39억)을 즉시 알려드립니다." />
+  <meta property="og:title" content="[0.1초 전수조회] 내가 산 로또 번호, 역대 1등(최고 39억) 당첨된 적 있을까? (제1회~1254회 중복 계산기)" />
+  <meta property="og:description" content="내가 산 로또 6개 번호를 입력하면 제1회~1254회 역대 당첨번호 전체 DB와 0.1초 만에 대조해 과거 1등·2등·3등 당첨 이력과 실제 지급액(최고 39억)을 즉시 알려드립니다." />
   <meta property="og:url" content="https://karma.taejoonlabs.com/guides/past-winning-number-check.html" />
   <meta property="og:image" content="https://karma.taejoonlabs.com/assets/feature_graphic.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="[0.1초 전수조회] 내가 산 로또 번호, 역대 1등(최고 39억) 당첨된 적 있을까? (제1회~1251회 중복 계산기)" />
-  <meta name="twitter:description" content="내가 산 로또 6개 번호를 입력하면 제1회~1251회 역대 당첨번호 전체 DB와 0.1초 만에 대조해 과거 1등·2등·3등 당첨 이력과 실제 지급액(최고 39억)을 즉시 알려드립니다." />
+  <meta name="twitter:title" content="[0.1초 전수조회] 내가 산 로또 번호, 역대 1등(최고 39억) 당첨된 적 있을까? (제1회~1254회 중복 계산기)" />
+  <meta name="twitter:description" content="내가 산 로또 6개 번호를 입력하면 제1회~1254회 역대 당첨번호 전체 DB와 0.1초 만에 대조해 과거 1등·2등·3등 당첨 이력과 실제 지급액(최고 39억)을 즉시 알려드립니다." />
   <meta name="twitter:image" content="https://karma.taejoonlabs.com/assets/feature_graphic.png" />
   <link rel="shortcut icon" href="/favicon.ico" />
   <link rel="icon" type="image/png" href="/assets/app_icon.png" />
@@ -575,7 +575,7 @@ p {
           <input type="number" min="1" max="45" class="ball-input" id="pw6" value="42" />
         </div>
         <div class="cta-row">
-          <button class="btn-primary" onclick="checkPastWinning()">역대 당첨 회차 전수 검색하기</button>
+          <button class="btn-primary" onclick="checkPastWinning(true)">역대 당첨 회차 전수 검색하기</button>
           <button class="btn-secondary" onclick="fillRandomBalls()">랜덤 번호로 테스트</button>
         </div>
         <div id="pwResult" class="result-panel"></div>
@@ -755,9 +755,9 @@ function fillRandomBalls() {
   }
   pool.sort((a,b)=>a-b);
   for (let i=1; i<=6; i++) document.getElementById('pw'+i).value = pool[i-1];
-  checkPastWinning();
+  checkPastWinning(true);
 }
-async function checkPastWinning() {
+async function checkPastWinning(userTriggered = false) {
   const nums = [];
   for (let i=1; i<=6; i++) {
     const v = parseInt(document.getElementById('pw'+i).value, 10);
@@ -833,8 +833,11 @@ async function checkPastWinning() {
       </div>
     `;
   }
+  if (userTriggered && window.KokFunnel && typeof window.KokFunnel.trackToolUse === 'function') {
+    window.KokFunnel.trackToolUse('/guides/past-winning-number-check.html');
+  }
 }
-window.addEventListener('DOMContentLoaded', () => { checkPastWinning(); });
+window.addEventListener('DOMContentLoaded', () => { checkPastWinning(false); });
 </script>
 
   <script defer src="/assets/kok_funnel_sdk.js"></script>

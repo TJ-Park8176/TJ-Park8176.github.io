@@ -584,7 +584,7 @@ p {
             <input type="number" id="ufAmount" value="50000" step="1000" min="1000" style="padding:12px 14px; border-radius:12px; background:var(--bg); color:var(--text); border:1px solid #2C344A; font-weight:700; width:190px;" />
           </div>
         </div>
-        <button type="button" class="btn-primary" onclick="calcPublicFundImpact()">복권기금 &amp; 연탄 환산 수량 계산하기</button>
+        <button type="button" class="btn-primary" onclick="calcPublicFundImpact(true)">복권기금 &amp; 연탄 환산 수량 계산하기</button>
         <div id="ufResult" class="result-panel"></div>
       </div>
 
@@ -747,9 +747,9 @@ function setUnclaimedPreset(amount, mode) {
   const amtEl = document.getElementById('ufAmount');
   if (modeEl && mode) modeEl.value = mode;
   if (amtEl) amtEl.value = String(amount);
-  calcPublicFundImpact();
+  calcPublicFundImpact(true);
 }
-function calcPublicFundImpact() {
+function calcPublicFundImpact(userTriggered = false) {
   const modeEl = document.getElementById('ufMode');
   const amtEl = document.getElementById('ufAmount');
   const panel = document.getElementById('ufResult');
@@ -781,6 +781,9 @@ function calcPublicFundImpact() {
       <a class="btn-primary" style="font-size:14px; padding:12px 20px;" href="${PLAY_STORE_URL}" target="_blank" rel="noopener">내 복권 QR 스캔 &amp; 기부보살 증서 발급</a>
     </div>
   `;
+  if (userTriggered && window.KokFunnel && typeof window.KokFunnel.trackToolUse === 'function') {
+    window.KokFunnel.trackToolUse('/guides/lotto-unclaimed-prize-public-fund-usage.html');
+  }
   return { fundAmount, briquettes, meals };
 }
 function formatKoreanDate(d) {
@@ -826,7 +829,7 @@ function calcClaimDeadline() {
   return { drawDate: formatKoreanDate(drawDate), startDate: formatKoreanDate(startDate), deadline: formatKoreanDate(deadlineDate), diffDays };
 }
 window.addEventListener('DOMContentLoaded', () => {
-  calcPublicFundImpact();
+  calcPublicFundImpact(false);
   calcClaimDeadline();
 });
 </script>

@@ -574,7 +574,7 @@ p {
           <input type="number" min="1" max="45" class="ball-input" id="ac6" value="43" />
         </div>
         <div class="cta-row">
-          <button class="btn-primary" onclick="calcAcAndSum()">AC값 및 황금구간 정밀 진단하기</button>
+          <button class="btn-primary" onclick="calcAcAndSum(true)">AC값 및 황금구간 정밀 진단하기</button>
           <button class="btn-secondary" onclick="generateGoldenSample()">황금구간 통과 번호 자동 생성</button>
         </div>
         <div id="acResult" class="result-panel"></div>
@@ -737,7 +737,7 @@ async function copyKokCoupon(couponCode) {
   
 <script>
 const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.taejoonlabs.kingofkarma';
-function calcAcAndSum() {
+function calcAcAndSum(userTriggered = false) {
   const nums = [];
   for (let i=1; i<=6; i++) {
     const v = parseInt(document.getElementById('ac'+i).value, 10);
@@ -796,6 +796,9 @@ function calcAcAndSum() {
       <a class="btn-primary" style="font-size:14px; padding:12px 20px;" href="${PLAY_STORE_URL}" target="_blank" rel="noopener">공덕왕 앱에서 4단계 비기 번호 5게임 바로 뽑기 (Google Play)</a>
     </div>
   `;
+  if (userTriggered && window.KokFunnel && typeof window.KokFunnel.trackToolUse === 'function') {
+    window.KokFunnel.trackToolUse('/guides/lotto-ac-value-sum-calculator.html');
+  }
 }
 function generateGoldenSample() {
   while (true) {
@@ -814,12 +817,12 @@ function generateGoldenSample() {
     for (let i=1; i<6; i++) { if (pool[i]===pool[i-1]+1) { curC++; if(curC>maxC) maxC=curC; } else curC=1; }
     if (ac >= 7 && sum >= 100 && sum <= 175 && odds >= 2 && odds <= 4 && maxC < 3) {
       for (let i=1; i<=6; i++) document.getElementById('ac'+i).value = pool[i-1];
-      calcAcAndSum();
+      calcAcAndSum(true);
       break;
     }
   }
 }
-window.addEventListener('DOMContentLoaded', () => { calcAcAndSum(); });
+window.addEventListener('DOMContentLoaded', () => { calcAcAndSum(false); });
 </script>
 
   <script defer src="/assets/kok_funnel_sdk.js"></script>

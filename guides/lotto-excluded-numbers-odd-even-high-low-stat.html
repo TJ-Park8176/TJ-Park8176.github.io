@@ -562,7 +562,7 @@ p {
           <input type="text" id="exInput" value="4, 13, 29, 41" style="padding:12px 16px; border-radius:12px; background:var(--bg); color:var(--text); border:1px solid #2C344A; font-weight:700; width:100%; max-width:420px;" />
         </div>
         <div class="cta-row">
-          <button class="btn-primary" onclick="generateFilteredByExcluded()">제외수 배제 + 황금 밸런스 번호 추출하기</button>
+          <button class="btn-primary" onclick="generateFilteredByExcluded(true)">제외수 배제 + 황금 밸런스 번호 추출하기</button>
         </div>
         <div id="exResult" class="result-panel"></div>
       </div>
@@ -707,7 +707,7 @@ async function copyKokCoupon(couponCode) {
   
 <script>
 const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.taejoonlabs.kingofkarma';
-function generateFilteredByExcluded() {
+function generateFilteredByExcluded(userTriggered = false) {
   const raw = document.getElementById('exInput').value || '';
   const excluded = raw.split(',').map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n) && n >= 1 && n <= 45);
   const exSet = new Set(excluded);
@@ -766,8 +766,11 @@ function generateFilteredByExcluded() {
       <a class="btn-primary" style="font-size:14px; padding:12px 20px;" href="${PLAY_STORE_URL}" target="_blank" rel="noopener">공덕왕 앱에서 내 사주+악연수 소각 번호 뽑기 (Google Play)</a>
     </div>
   `;
+  if (userTriggered && window.KokFunnel && typeof window.KokFunnel.trackToolUse === 'function') {
+    window.KokFunnel.trackToolUse('/guides/lotto-excluded-numbers-odd-even-high-low-stat.html');
+  }
 }
-window.addEventListener('DOMContentLoaded', () => { generateFilteredByExcluded(); });
+window.addEventListener('DOMContentLoaded', () => { generateFilteredByExcluded(false); });
 </script>
 
   <script defer src="/assets/kok_funnel_sdk.js"></script>

@@ -20,6 +20,10 @@
   var APP_PACKAGE_ID = 'com.taejoonlabs.kingofkarma';
   var PLAY_STORE_BASE = 'https://play.google.com/store/apps/details?id=' + APP_PACKAGE_ID;
   var MEMORY_DEDUP = Object.create(null);
+  // ~~기존: navigator.webdriver 및 localhost만 필터링해 검색 크롤러·자동 DOMContentLoaded 계산기 실행이 퍼널 허수로 집계됨~~
+  // 검색 크롤러/봇/프리렌더 차단 및 실제 사용자 입력 후에만 tool_use 집계 + 10초 중복 디바운스 적용-2026.12.13
+  var BOT_UA_REGEX = /(bot|crawler|spider|slurp|yeti|googlebot|bingbot|duckduckbot|baiduspider|yandex|facebookexternalhit|kakaotalk-scrap|daumoa|naverbot|applebot|semrush|ahrefs|mj12bot|dotbot|headlesschrome|phantomjs|puppeteer|playwright|lighthouse|pagespeed|curl|wget|python-requests|go-http-client)/i;
+  var HAS_USER_INTERACTION = false;
 
   // ========================================================================
   // 1. 순수 오프라인 ISO/IEC 18004 QR 코드 SVG 인코더 (Version 1~12, ECC L)
@@ -486,14 +490,40 @@
     return /Android|iPhone|iPad|iPod|Mobile/i.test(getUserAgent());
   }
 
+  function isBotOrCrawlerUserAgent() {
+    var ua = getUserAgent();
+    if (!ua) return false;
+    return BOT_UA_REGEX.test(ua);
+  }
+
   function isAutomationOrLocalEnv() {
     try {
       if (root.navigator && root.navigator.webdriver) return true;
+      if (isBotOrCrawlerUserAgent()) return true;
+      if (root.document && root.document.visibilityState === 'prerender') return true;
       var proto = (root.location && root.location.protocol) ? String(root.location.protocol) : '';
       var host = (root.location && root.location.hostname) ? String(root.location.hostname) : '';
       if (proto === 'file:' || host === 'localhost' || host === '127.0.0.1') return true;
     } catch (e) {}
     return false;
+  }
+
+  function bindUserInteractionFlag() {
+    var doc = root.document;
+    if (!doc || !doc.addEventListener || doc.__kokInteractionBound) return;
+    doc.__kokInteractionBound = true;
+    var onUserAct = function (ev) {
+      if (ev && ev.isTrusted === false) return;
+      HAS_USER_INTERACTION = true;
+    };
+    var events = ['pointerdown', 'keydown', 'touchstart', 'click'];
+    for (var i = 0; i < events.length; i++) {
+      try {
+        doc.addEventListener(events[i], onUserAct, { capture: true, passive: true });
+      } catch (e) {
+        doc.addEventListener(events[i], onUserAct, true);
+      }
+    }
   }
 
   function buildCampaignSlug(pagePath) {
@@ -573,13 +603,17 @@
     var couponCode = resolveCouponCode();
     var channel = resolveSourceChannel();
     var dedupKey = eventType + '|' + pagePath;
-    if (MEMORY_DEDUP[dedupKey] && eventType === 'page_view') {
+    var nowMs = Date.now();
+    if (eventType === 'page_view' && MEMORY_DEDUP[dedupKey]) {
       return Promise.resolve({ ok: true, deduped: true });
     }
-    MEMORY_DEDUP[dedupKey] = Date.now();
+    if (eventType === 'tool_use' && MEMORY_DEDUP[dedupKey] && (nowMs - MEMORY_DEDUP[dedupKey]) < 10000) {
+      return Promise.resolve({ ok: true, deduped: true });
+    }
+    MEMORY_DEDUP[dedupKey] = nowMs;
 
     if (isAutomationOrLocalEnv()) {
-      return Promise.resolve({ ok: true, skipped: 'local_or_webdriver' });
+      return Promise.resolve({ ok: true, skipped: 'bot_or_local_or_webdriver' });
     }
     if (typeof root.fetch !== 'function') {
       return Promise.resolve({ ok: false, skipped: 'no_fetch' });
@@ -818,7 +852,10 @@
     if (typeof root.setLastSharePayload === 'function' && !root.setLastSharePayload.__kokWrapped) {
       var origSetPayload = root.setLastSharePayload;
       var wrappedSet = function (calcTitle, resultSummary, pagePath) {
-        sendFunnelEvent('tool_use', pagePath || resolvePagePath());
+        // ~~기존: DOMContentLoaded 초기 렌더링에서도 setLastSharePayload 호출만으로 tool_use 무조건 전송~~
+        if (HAS_USER_INTERACTION) {
+          sendFunnelEvent('tool_use', pagePath || resolvePagePath());
+        }
         var ret = origSetPayload.apply(this, arguments);
         if (typeof root.setTimeout === 'function') {
           root.setTimeout(applyAttributionToLinksAndCta, 10);
@@ -843,6 +880,7 @@
   }
 
   function init() {
+    bindUserInteractionFlag();
     bindGlobalDelegatedClick();
     applyAttributionToLinksAndCta();
     observeDynamicCtaMutations();
@@ -852,6 +890,10 @@
 
   root.KokFunnel = {
     init: init,
+    isBotOrCrawlerUserAgent: isBotOrCrawlerUserAgent,
+    hasUserInteraction: function () {
+      return HAS_USER_INTERACTION;
+    },
     applyAttributionToLinksAndCta: applyAttributionToLinksAndCta,
     buildCampaignSlug: buildCampaignSlug,
     buildAttributedPlayUrl: buildAttributedPlayUrl,
